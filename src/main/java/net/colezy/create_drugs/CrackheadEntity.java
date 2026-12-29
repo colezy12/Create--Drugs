@@ -96,7 +96,7 @@ public class CrackheadEntity extends TamableAnimal implements RangedAttackMob, E
         goalSelector.addGoal(1, new BreedGoal(this, 1.0));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, true));
         goalSelector.addGoal(4, new SitWhenOrderedToGoal(this));
-        goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.1, 10.0F, 2.0F, false));
+        goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.1, 10.0F, 2.0F));
         goalSelector.addGoal(3, new RangedAttackGoal(this, 1.05, 30, 14.0F) {
             @Override
             public boolean canUse() {
