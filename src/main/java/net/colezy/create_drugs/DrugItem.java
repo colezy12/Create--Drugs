@@ -45,21 +45,7 @@ public class DrugItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (!level.isClientSide) {
             if (entity instanceof Player p && p.getCooldowns().isOnCooldown(this)) return stack;
-            int duration = Config.EFFECT_SECONDS.get() * 20;
-            int benefitDuration = entity instanceof Player player ? LongTermEffects.onUse(player, name, duration) : duration;
-            entity.addEffect(new MobEffectInstance(benefit, benefitDuration, benefitLevel));
-            entity.addEffect(new MobEffectInstance(drawback, duration, drawbackLevel));
-            MobEffectInstance previous = entity.getEffect(Create_drugs.INTOXICATION);
-            int exposure = previous == null ? 0 : Math.min(previous.getAmplifier() + 1, 3);
-            entity.addEffect(new MobEffectInstance(Create_drugs.INTOXICATION,
-                    Config.INTOXICATION_SECONDS.get() * 20, exposure));
-            if (Config.OVERUSE_PENALTIES.get() && exposure >= 2) {
-                entity.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 0));
-                entity.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 400, 0));
-                entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 600, 1));
-                if (entity instanceof Player player) player.displayClientMessage(
-                        Component.translatable("message.create_drugs.overuse").withStyle(ChatFormatting.RED), true);
-            }
+            applyConfiguredEffects(entity);
             level.playSound(null, entity.blockPosition(), Create_drugs.CONSUME.get(), SoundSource.PLAYERS, 0.8F, 1.0F);
             if (entity instanceof Player player) {
                 player.awardStat(Stats.ITEM_USED.get(this));
@@ -69,6 +55,29 @@ public class DrugItem extends Item {
         }
         return stack;
     }
+
+    public void applyDrugEffects(LivingEntity entity) {
+        if (!entity.level().isClientSide) applyConfiguredEffects(entity);
+    }
+
+    private void applyConfiguredEffects(LivingEntity entity) {
+        int duration = Config.EFFECT_SECONDS.get() * 20;
+        int benefitDuration = entity instanceof Player player ? LongTermEffects.onUse(player, name, duration) : duration;
+        entity.addEffect(new MobEffectInstance(benefit, benefitDuration, benefitLevel));
+        entity.addEffect(new MobEffectInstance(drawback, duration, drawbackLevel));
+        MobEffectInstance previous = entity.getEffect(Create_drugs.INTOXICATION);
+        int exposure = previous == null ? 0 : Math.min(previous.getAmplifier() + 1, 3);
+        entity.addEffect(new MobEffectInstance(Create_drugs.INTOXICATION,
+                Config.INTOXICATION_SECONDS.get() * 20, exposure));
+        if (Config.OVERUSE_PENALTIES.get() && exposure >= 2) {
+            entity.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 0));
+            entity.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 400, 0));
+            entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 600, 1));
+            if (entity instanceof Player player) player.displayClientMessage(
+                    Component.translatable("message.create_drugs.overuse").withStyle(ChatFormatting.RED), true);
+        }
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.create_drugs." + name).withStyle(ChatFormatting.GRAY));

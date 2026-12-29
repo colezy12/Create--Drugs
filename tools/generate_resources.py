@@ -72,6 +72,14 @@ lang.update({
     'tooltip.create_drugs.beer': 'Resistance I / Slowness I. Gets you drunk. Leaves an empty bottle you can throw.',
     'effect.create_drugs.drunk': 'Drunk',
     'entity.create_drugs.thrown_beer_bottle': 'Thrown Beer Bottle',
+    'entity.create_drugs.crackhead': 'Crackhead',
+    'entity.create_drugs.thrown_nicotine_bottle': 'Thrown Nicotine Bottle',
+    'subtitles.create_drugs.crackhead_detected': 'A hidden crackhead makes a sound',
+    'subtitles.create_drugs.crackhead_idle': 'The crackhead idles',
+    'subtitles.create_drugs.crackhead_spotted': 'The crackhead spots you',
+    'subtitles.create_drugs.crackhead_aggro': 'The crackhead attacks',
+    'subtitles.create_drugs.crackhead_hurt': 'The crackhead is hurt',
+    'subtitles.create_drugs.crackhead_death': 'The crackhead dies',
     'tooltip.create_drugs.empty_beer_bottle': 'Use to throw. The drunker you are, the straighter it flies.',
     'tooltip.create_drugs.nicotine': 'Supplies nicotine. Cigars and vapes share dependence.',
     'tooltip.create_drugs.vape': '%s / 32 puffs remaining. Refill with a cartridge in a deployer.',
@@ -102,6 +110,10 @@ sounds = {'consume': {
 for name, fallback in [('inhale', 'minecraft:block.fire.extinguish'), ('withdrawal', 'minecraft:entity.enderman.stare')]:
     sounds[name] = {'subtitle': f'subtitles.{MOD}.{name}', 'sounds': [f'{MOD}:{name}']
         if (ROOT / f'assets/{MOD}/sounds/{name}.ogg').exists() else [{'name': fallback, 'type': 'event'}]}
+for name in ['crackhead_detected', 'crackhead_idle', 'crackhead_spotted', 'crackhead_aggro',
+             'crackhead_hurt', 'crackhead_death']:
+    sounds[name] = {'subtitle': f'subtitles.{MOD}.{name}',
+                    'sounds': [{'name': f'{MOD}:crackhead/{name}'}]}
 write(f'assets/{MOD}/sounds.json', sounds)
 write('assets/minecraft/atlases/mob_effects.json', {'sources': [{'type': 'minecraft:single',
     'resource': f'{MOD}:mob_effect/{name}' if (ROOT / f'assets/{MOD}/textures/mob_effect/{name}.png').exists()

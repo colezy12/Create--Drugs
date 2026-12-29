@@ -22,6 +22,9 @@ public final class ClientFluidEvents {
     @SubscribeEvent
     public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(AlcoholContent.THROWN_BOTTLE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        event.registerEntityRenderer(CrackheadContent.CRACKHEAD.get(), CrackheadRenderer::new);
+        event.registerEntityRenderer(CrackheadContent.THROWN_NICOTINE_BOTTLE.get(),
+                net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
     }
     @SubscribeEvent
     public static void fluids(RegisterClientExtensionsEvent event) {

@@ -235,6 +235,52 @@ to reverse this so drunkenness worsens aim. Empty bottles can be refilled at a s
 Malt is pressed to avoid competing with Create's
 existing wheat-to-flour milling recipe.
 
+## Deep Dark crackhead
+
+The Crackhead is a hostile, ranged entity that gets a 5% spawn chance every five
+seconds while players are inside an Ancient City, on cave floors at any time of
+day. Each city is capped at two Crackheads; if one is already there, a successful
+spawn roll searches near it. It throws nicotine bottles at players; weaker
+nicotine tiers are selected more often than stronger ones. After it has
+personally given a player nicotine, it may instead throw an empty beer bottle.
+Nicotine from other sources does not unlock that attack.
+
+The entity uses the supplied 64x64 skin at
+`assets/create_drugs/textures/entity/crackhead.png`. Its runtime model uses the
+standard Minecraft player proportions with an arm-scratching, head-down idle
+and wandering walk; while sprinting after a player, both arms reach forward.
+Editable Blockbench Bedrock geometry and animation templates are in
+`texture_templates/crackhead/`; import `crackhead.geo.json` and
+`crackhead.animation.json` in Blockbench, then apply the skin texture above.
+The runtime poses are implemented in the Java model and do not require an extra
+animation mod.
+
+It has 30 health, 6 armor points and deals one heart of base melee damage.
+The Crackhead's own sounds play at half volume. Feeding an untamed Crackhead any
+usable drug has a 1-in-500 chance to tame it per item. Tamed Crackheads follow
+their owner; right-click with an empty hand to toggle sitting. They attack a
+target their owner attacks or defend their owner from an attacker, and deal only
+half a heart of melee damage when tamed.
+Only two adult tamed Crackheads can breed, after each is fed a usable drug,
+including nicotine products and nicotine potions; crafting ingredients are not
+accepted. Their offspring is tamed to the parent owner's player.
+Wardens can target and fight it, but cannot damage it; players deal normal damage.
+It holds a non-droppable syringe and injects players with a random usable drug on
+successful close-range hits. While chasing a player, it injects itself every
+15-30 seconds; both kinds of injection play the sweet-berry-bush prick sound at
+the Crackhead. The syringe is internal and is not listed in the creative tab,
+recipes or loot.
+On death it always drops one usable mod substance (1-4 items), with a 12% chance
+for a second substance and a 2.5% chance for a third. It can also drop usable
+substances it stole from the inventory of a player it killed; killing the
+crackhead returns those items.
+
+The Crackhead has six custom sound slots and no zombie-sound fallback. They stay
+silent until you add Ogg Vorbis files to
+`src/main/resources/assets/create_drugs/sounds/crackhead/`. Exact filenames and
+trigger descriptions are in `sound_templates/crackhead/README.md`; Minecraft
+loads `.ogg`, not `.mp3`.
+
 ## Buying and selling with villagers
 
 These are two custom **villager professions**, with normal trading screens,
@@ -290,6 +336,8 @@ every villager trade level, workstation registration, and actual villager job ac
 Nicotine/beer tests cover saved nicotine and patch state, expiry and reapplication,
 withdrawal damage and its health floor, safe single-item drops, finite vape charges,
 Create refill ingredients, beer mixer/spout fluid inputs/outputs, and bottle returns.
+Crackhead tests cover source-attributed nicotine dependence, health, armor, melee
+damage and immunity to Warden attacks.
 The test class and empty test structure are excluded from the release jar.
 
 Manual client checks: open the creative tab; plant/bone-meal all three crops; run a Create

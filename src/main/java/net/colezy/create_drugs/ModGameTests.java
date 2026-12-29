@@ -242,6 +242,62 @@ public class ModGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void crackheadNicotineTracksItsSource(GameTestHelper helper) {
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        NicotineSystem.dose(player, 10);
+        helper.assertTrue(!NicotineSystem.hasCrackheadDependence(player),
+                "Nicotine from other sources must not qualify the player for a beer bottle");
+        NicotineSystem.doseFromCrackhead(player, 20);
+        helper.assertTrue(NicotineSystem.hasCrackheadDependence(player),
+                "A crackhead nicotine dose must be recorded as its own dependence");
+        NicotineSystem.resetOnDeath(player);
+        helper.assertTrue(!NicotineSystem.hasCrackheadDependence(player),
+                "Death must clear crackhead-attributed dependence with the rest of nicotine dependence");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void crackheadCombatStatsAndWardenImmunity(GameTestHelper helper) {
+        var crackhead = helper.spawn(CrackheadContent.CRACKHEAD.get(), new BlockPos(2, 2, 2));
+        var warden = helper.spawn(net.minecraft.world.entity.EntityType.WARDEN, new BlockPos(4, 2, 2));
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.assertTrue(crackhead.getMaxHealth() == 30.0F
+                        && crackhead.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR) == 6.0,
+                "Crackhead must have 30 health and 6 armor points");
+        helper.assertTrue(crackhead.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND)
+                        .is(CrackheadContent.SYRINGE.get()),
+                "Crackhead must hold its internal syringe");
+        helper.assertTrue(crackhead.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) == 2.0,
+                "Crackhead melee attacks must deal one heart of base damage");
+        helper.assertTrue(crackhead.isFood(new ItemStack(Create_drugs.JOINT.get()))
+                        && crackhead.isFood(new ItemStack(NicotineContent.VAPE.get()))
+                        && crackhead.isFood(net.minecraft.world.item.alchemy.PotionContents.createItemStack(
+                        net.minecraft.world.item.Items.POTION, NicotineContent.POTIONS.get(0)))
+                        && !crackhead.isFood(new ItemStack(Create_drugs.COCA_LEAF.get())),
+                "Usable drug products and nicotine potions should breed crackheads, but crafting ingredients should not");
+        var partner = helper.spawn(CrackheadContent.CRACKHEAD.get(), new BlockPos(8, 2, 2));
+        helper.assertTrue(!crackhead.canMate(partner), "Wild crackheads must not breed");
+        crackhead.tame(player);
+        helper.assertTrue(crackhead.isOwnedBy(player)
+                        && crackhead.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) == 1.0,
+                "Taming must bind the crackhead to its owner and reduce its attack damage");
+        partner.tame(player);
+        crackhead.setInLove(player);
+        partner.setInLove(player);
+        helper.assertTrue(crackhead.canMate(partner), "Two tamed crackheads should be able to breed");
+        CrackheadEntity.applyInjectedDrug(player, Create_drugs.COCAINE.get());
+        helper.assertTrue(player.hasEffect(MobEffects.MOVEMENT_SPEED) && player.hasEffect(MobEffects.HUNGER),
+                "A syringe injection must apply drug effects without consuming an item");
+        helper.assertTrue(!crackhead.hurt(helper.getLevel().damageSources().mobAttack(warden), 10.0F)
+                        && crackhead.getHealth() == crackhead.getMaxHealth(),
+                "Warden attacks must never damage the crackhead");
+        helper.assertTrue(crackhead.hurt(helper.getLevel().damageSources().playerAttack(player), 10.0F)
+                        && crackhead.getHealth() < crackhead.getMaxHealth(),
+                "Player attacks must still damage the crackhead");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void withdrawalDropsOneItemAndProtectsCreative(GameTestHelper helper) {
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
         var pos = helper.absolutePos(new BlockPos(2, 2, 2));

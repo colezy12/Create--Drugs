@@ -61,7 +61,9 @@ public class Create_drugs {
             CreativeModeTab.builder().title(Component.translatable("itemGroup.create_drugs"))
                     .icon(() -> JOINT.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
-                        ITEMS.getEntries().forEach(item -> output.accept(item.get()));
+                        ITEMS.getEntries().forEach(item -> {
+                            if (item.get() != CrackheadContent.SYRINGE.get()) output.accept(item.get());
+                        });
                         for (var potion : NicotineContent.POTIONS) {
                             for (Item type : new Item[]{Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION, Items.TIPPED_ARROW}) {
                                 output.accept(PotionContents.createItemStack(type, potion));
@@ -72,7 +74,9 @@ public class Create_drugs {
     public Create_drugs(IEventBus bus, ModContainer container) {
         NicotineContent.init();
         AlcoholContent.init();
+        CrackheadSounds.init();
         AlcoholContent.register(bus);
+        CrackheadContent.register(bus);
         BeerFluids.register(bus);
         BLOCKS.register(bus);
         ITEMS.register(bus);

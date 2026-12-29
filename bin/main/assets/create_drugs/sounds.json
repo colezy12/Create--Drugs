@@ -1,0 +1,77 @@
+{
+  "consume": {
+    "subtitle": "subtitles.create_drugs.consume",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.drink",
+        "type": "event"
+      }
+    ]
+  },
+  "inhale": {
+    "subtitle": "subtitles.create_drugs.inhale",
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event"
+      }
+    ]
+  },
+  "withdrawal": {
+    "subtitle": "subtitles.create_drugs.withdrawal",
+    "sounds": [
+      {
+        "name": "minecraft:entity.enderman.stare",
+        "type": "event"
+      }
+    ]
+  },
+  "crackhead_detected": {
+    "subtitle": "subtitles.create_drugs.crackhead_detected",
+    "sounds": [
+      {
+        "name": "create_drugs:crackhead/crackhead_detected"
+      }
+    ]
+  },
+  "crackhead_idle": {
+    "subtitle": "subtitles.create_drugs.crackhead_idle",
+    "sounds": [
+      {
+        "name": "create_drugs:crackhead/crackhead_idle"
+      }
+    ]
+  },
+  "crackhead_spotted": {
+    "subtitle": "subtitles.create_drugs.crackhead_spotted",
+    "sounds": [
+      {
+        "name": "create_drugs:crackhead/crackhead_spotted"
+      }
+    ]
+  },
+  "crackhead_aggro": {
+    "subtitle": "subtitles.create_drugs.crackhead_aggro",
+    "sounds": [
+      {
+        "name": "create_drugs:crackhead/crackhead_aggro"
+      }
+    ]
+  },
+  "crackhead_hurt": {
+    "subtitle": "subtitles.create_drugs.crackhead_hurt",
+    "sounds": [
+      {
+        "name": "create_drugs:crackhead/crackhead_hurt"
+      }
+    ]
+  },
+  "crackhead_death": {
+    "subtitle": "subtitles.create_drugs.crackhead_death",
+    "sounds": [
+      {
+        "name": "create_drugs:crackhead/crackhead_death"
+      }
+    ]
+  }
+}

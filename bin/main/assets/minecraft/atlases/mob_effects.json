@@ -1,0 +1,24 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "create_drugs:mob_effect/intoxication",
+      "sprite": "create_drugs:intoxication"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "create_drugs:mob_effect/nicotine_withdrawal",
+      "sprite": "create_drugs:nicotine_withdrawal"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "create_drugs:mob_effect/nicotine_patch",
+      "sprite": "create_drugs:nicotine_patch"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "create_drugs:mob_effect/drunk",
+      "sprite": "create_drugs:drunk"
+    }
+  ]
+}

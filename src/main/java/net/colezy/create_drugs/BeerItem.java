@@ -10,6 +10,12 @@ public class BeerItem extends DrugItem {
     public BeerItem() { super("beer", MobEffects.DAMAGE_RESISTANCE, 0, MobEffects.MOVEMENT_SLOWDOWN, 0); }
     @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.DRINK; }
     @Override
+    public void applyDrugEffects(LivingEntity entity) {
+        super.applyDrugEffects(entity);
+        if (!entity.level().isClientSide) AlcoholContent.drink(entity);
+    }
+
+    @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         int before = stack.getCount();
         ItemStack result = super.finishUsingItem(stack, level, entity);

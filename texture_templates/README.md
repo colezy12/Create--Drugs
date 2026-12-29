@@ -32,6 +32,11 @@ Beer: `malt`, `beer` (full bottle), `beer_bucket`, `empty_beer_bottle`
 - **Villager skins** (64x64 overlays) already exist as placeholders in
   `textures/entity/villager/profession/` and `textures/entity/zombie_villager/profession/`
   (`herbalist.png`, `dealer.png`); edit those directly using the vanilla villager UV layout.
+- **Crackhead model and animations** have editable Blockbench Bedrock templates in
+  `texture_templates/crackhead/`. Import the geometry and animation JSON files in Blockbench
+  and use `src/main/resources/assets/create_drugs/textures/entity/crackhead.png` as the skin.
+  The in-game entity uses Minecraft's player model and native Java animation poses. Edit
+  the Java model alongside the templates to change the animations used in-game.
 - **Beer fluid** currently uses tinted vanilla water textures; a custom one needs a code change.
 - **Sounds** (`sounds/consume.ogg`, `inhale.ogg`, `withdrawal.ogg`): mono Ogg Vorbis.
 

@@ -27,14 +27,34 @@ public final class NicotineSystem {
     public static void dose(Player player) { dose(player, Config.DEPENDENCE_PER_USE.get()); }
 
     public static void dose(Player player, int dependence) {
+        dose(player, dependence, false);
+    }
+
+    public static void doseFromCrackhead(Player player, int dependence) {
+        dose(player, dependence, true);
+    }
+
+    private static void dose(Player player, int dependence, boolean fromCrackhead) {
         if (!Config.LONG_TERM_EFFECTS.get() || player.isCreative() || player.isSpectator()) return;
         CompoundTag state = state(player);
-        state.putInt("points", Math.min(100, LongTermEffects.points(state) + dependence));
+        int points = LongTermEffects.points(state);
+        int added = Math.min(100, points + dependence) - points;
+        state.putInt("points", points + added);
+        if (fromCrackhead && added > 0)
+            state.putInt("crackheadPoints", Math.min(points + added, state.getInt("crackheadPoints") + added));
         state.putInt("abstinentSeconds", 0);
         state.putInt("recoverySeconds", 0);
         state.putInt("withdrawalSeconds", 0);
         player.removeEffect(NicotineContent.WITHDRAWAL);
         player.displayClientMessage(Component.translatable("message.create_drugs.nicotine_dose", LongTermEffects.points(state)), true);
+    }
+
+    public static boolean hasCrackheadDependence(Player player) {
+        if (!Config.LONG_TERM_EFFECTS.get() || !player.hasData(LongTermEffects.HISTORY)) return false;
+        CompoundTag history = player.getData(LongTermEffects.HISTORY);
+        if (!history.contains(KEY)) return false;
+        CompoundTag state = history.getCompound(KEY);
+        return LongTermEffects.points(state) > 0 && state.getInt("crackheadPoints") > 0;
     }
 
     public static boolean applyPatch(Player player) {
@@ -81,7 +101,11 @@ public final class NicotineSystem {
         state.putInt("abstinentSeconds", abstinence);
         if (abstinence < Config.NICOTINE_DELAY.get()) return;
         int recovery = Math.max(0, state.getInt("recoverySeconds")) + 1;
-        if (recovery >= Config.RECOVERY_SECONDS.get()) { points--; recovery = 0; }
+        if (recovery >= Config.RECOVERY_SECONDS.get()) {
+            points--;
+            state.putInt("crackheadPoints", Math.max(0, state.getInt("crackheadPoints") - 1));
+            recovery = 0;
+        }
         state.putInt("points", points);
         state.putInt("recoverySeconds", recovery);
         if (points < Config.NICOTINE_THRESHOLD.get()) {
@@ -226,7 +250,7 @@ public final class NicotineSystem {
         CompoundTag history = player.getData(LongTermEffects.HISTORY);
         if (!history.contains(KEY)) return;
         CompoundTag state = history.getCompound(KEY);
-        for (String key : new String[] {"points", "withdrawalSeconds", "abstinentSeconds", "recoverySeconds", "lungDamage",
+        for (String key : new String[] {"points", "crackheadPoints", "withdrawalSeconds", "abstinentSeconds", "recoverySeconds", "lungDamage",
                 "lungHealSeconds", "lungTick", "vapeLoad", "vapeDecay"})
             state.remove(key);
         player.removeEffect(NicotineContent.WITHDRAWAL);
