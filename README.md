@@ -245,6 +245,16 @@ nicotine tiers are selected more often than stronger ones. After it has
 personally given a player nicotine, it may instead throw an empty beer bottle.
 Nicotine from other sources does not unlock that attack.
 
+Operators can view or change these server settings with `/createdrugs`:
+
+- `/createdrugs crackhead spawnChance [value]`: chance per attempt, 0–100 percent (default 5).
+- `/createdrugs crackhead spawnTime [value]`: seconds between attempts, at least 1 (default 5).
+- `/createdrugs crackhead maxPerCity [value]`: maximum currently in a city, at least 0 (default 2).
+
+Omit the value to see the current setting. A zero chance or limit disables
+natural spawning. Lowering the limit does not remove existing Crackheads.
+Changes apply immediately and are saved in the server configuration.
+
 The entity uses the supplied 64x64 skin at
 `assets/create_drugs/textures/entity/crackhead.png`. Its runtime model uses the
 standard Minecraft player proportions with an arm-scratching, head-down idle

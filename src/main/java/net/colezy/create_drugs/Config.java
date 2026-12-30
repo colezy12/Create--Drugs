@@ -79,6 +79,15 @@ public final class Config {
     public static final ModConfigSpec.IntValue LUNG_RECOVERY_SECONDS = BUILDER
             .comment("Online seconds without recent vaping to heal one point of lung damage.")
             .defineInRange("lungRecoverySecondsPerPoint", 300, 1, 7200);
+    public static final ModConfigSpec.IntValue CRACKHEAD_SPAWN_CHANCE = BUILDER
+            .comment("Percent chance per Ancient City spawn attempt. 0 disables spawning.")
+            .defineInRange("crackheadSpawnChance", 5, 0, 100);
+    public static final ModConfigSpec.IntValue CRACKHEAD_SPAWN_INTERVAL = BUILDER
+            .comment("Seconds between Ancient City crackhead spawn attempts.")
+            .defineInRange("crackheadSpawnIntervalSeconds", 5, 1, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue CRACKHEAD_CITY_LIMIT = BUILDER
+            .comment("Maximum crackheads within an Ancient City. 0 disables spawning.")
+            .defineInRange("crackheadMaxPerCity", 2, 0, Integer.MAX_VALUE);
     public static final ModConfigSpec SPEC = BUILDER.build();
     private Config() {}
 }

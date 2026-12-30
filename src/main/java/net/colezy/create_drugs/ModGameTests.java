@@ -1,5 +1,6 @@
 package net.colezy.create_drugs;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -16,6 +17,54 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(Create_drugs.MODID)
 @PrefixGameTestTemplate(false)
 public class ModGameTests {
+    @GameTest(template = "empty")
+    public static void crackheadSpawnCommands(GameTestHelper helper) throws CommandSyntaxException {
+        var server = helper.getLevel().getServer();
+        var dispatcher = server.getCommands().getDispatcher();
+        var operator = server.createCommandSourceStack().withPermission(2);
+        var nonOperator = operator.withPermission(0);
+        int chance = Config.CRACKHEAD_SPAWN_CHANCE.get();
+        int interval = Config.CRACKHEAD_SPAWN_INTERVAL.get();
+        int limit = Config.CRACKHEAD_CITY_LIMIT.get();
+        try {
+            helper.assertTrue(!dispatcher.getRoot().getChild("createdrugs").canUse(nonOperator),
+                    "Only operators may use crackhead settings");
+            dispatcher.execute("createdrugs crackhead spawnChance 100", operator);
+            dispatcher.execute("createdrugs crackhead spawnTime 12", operator);
+            dispatcher.execute("createdrugs crackhead maxPerCity 7", operator);
+            helper.assertTrue(Config.CRACKHEAD_SPAWN_CHANCE.get() == 100
+                            && Config.CRACKHEAD_SPAWN_INTERVAL.get() == 12
+                            && Config.CRACKHEAD_CITY_LIMIT.get() == 7,
+                    "Commands must update the active spawn settings");
+            dispatcher.execute("createdrugs crackhead spawnChance 0", operator);
+            dispatcher.execute("createdrugs crackhead maxPerCity 0", operator);
+            helper.assertTrue(Config.CRACKHEAD_SPAWN_CHANCE.get() == 0 && Config.CRACKHEAD_CITY_LIMIT.get() == 0,
+                    "Zero chance and city limit must be allowed");
+            dispatcher.execute("createdrugs crackhead spawnChance", operator);
+            assertInvalidCrackheadCommand(helper, dispatcher, operator, "createdrugs crackhead spawnChance 101");
+            assertInvalidCrackheadCommand(helper, dispatcher, operator, "createdrugs crackhead spawnChance -1");
+            assertInvalidCrackheadCommand(helper, dispatcher, operator, "createdrugs crackhead spawnTime 0");
+            assertInvalidCrackheadCommand(helper, dispatcher, operator, "createdrugs crackhead maxPerCity -1");
+        } finally {
+            Config.CRACKHEAD_SPAWN_CHANCE.set(chance);
+            Config.CRACKHEAD_SPAWN_INTERVAL.set(interval);
+            Config.CRACKHEAD_CITY_LIMIT.set(limit);
+            Config.SPEC.save();
+        }
+        helper.succeed();
+    }
+
+    private static void assertInvalidCrackheadCommand(GameTestHelper helper,
+            com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> dispatcher,
+            net.minecraft.commands.CommandSourceStack source, String command) {
+        try {
+            dispatcher.execute(command, source);
+            helper.fail("Command must reject invalid value: " + command);
+        } catch (CommandSyntaxException expected) {
+            // Brigadier rejects out-of-range arguments before changing settings.
+        }
+    }
+
     @GameTest(template = "empty")
     public static void recipesLoadWithCreate(GameTestHelper helper) {
         String[] names = {"cannabis_seeds", "coca_seeds", "joint", "dry_cannabis", "mill_coca",
